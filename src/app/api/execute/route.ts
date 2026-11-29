@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import OpenAI from 'openai';
 
-// initialize clients
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 const groq = new OpenAI({ 
@@ -9,7 +8,6 @@ const groq = new OpenAI({
   baseURL: 'https://api.groq.com/openai/v1' 
 });
 
-// OpenRouter uses the OpenAI format, so we can just point the baseURL to them
 const openrouter = new OpenAI({ 
   apiKey: process.env.OPENROUTER_API_KEY, 
   baseURL: 'https://openrouter.ai/api/v1' 
@@ -40,10 +38,10 @@ export async function POST(req: Request) {
       console.warn("OpenAI failed, falling back to Groq...", openaiError);
     }
 
-    // 2. TRY GROQ (Llama 3)
+    // 2. TRY GROQ (Llama 3.3 - Updated Model Name)
     try {
       const response = await groq.chat.completions.create({
-        model: "llama3-70b-8192",
+        model: "llama-3.3-70b-versatile", 
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: objective }
@@ -52,10 +50,10 @@ export async function POST(req: Request) {
       });
       return NextResponse.json({ success: true, provider: 'Groq', plan: response.choices[0].message.content });
     } catch (groqError) {
-      console.warn("Groq failed, falling back to OpenRouter (Claude)...", groqError);
+      console.warn("Groq failed, falling back to OpenRouter...", groqError);
     }
 
-    // 3. TRY OPENROUTER (Claude 3.5 Sonnet)
+    // 3. TRY OPENROUTER (Claude 3.5 Sonnet - Updated Model Name)
     try {
       const response = await openrouter.chat.completions.create({
         model: "anthropic/claude-3.5-sonnet",
